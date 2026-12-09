@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocab Review 20</title>
+<meta name="claude:search" content="A simple vocabulary revision page with twenty English words and their English definitions from a worksheet. One tab lists every word with its definition for study; the other tab is a quiz that shows a definition and asks you to type the word. Looks like ruled exercise paper with a red margin line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm school revision sheet, clear and quick
+   IDEA: a ruled exercise-book page with a red margin line
+   PICTURE: the word list / quiz card itself, at the top
+   COLOUR and TYPE: white paper, ink blue, margin red; Archivo
+   LAYOUT: two tabs (温习 | 考试), one column, max 860px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1420);--card:light-dark(#fff,#151c2c);--ink:light-dark(#14213d,#e7ecf5);--soft:light-dark(#5b6782,#9aa6bf);--rule:light-dark(#dbe5f3,#243049);--blue:light-dark(#1d4ed8,#7aa2ff);--red:light-dark(#d62839,#ff6b78);--ok:light-dark(#0a7f4f,#4ade9b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:6px 0 4px;font-weight:800}
+.sub{color:var(--soft);margin:0 0 18px;font-size:14px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--rule);margin-bottom:18px;position:sticky;top:0;background:var(--bg);z-index:2;padding-top:6px}
+.tabs button{flex:1;font:600 17px Archivo,sans-serif;padding:12px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--soft);cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--blue);border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.btn{font:600 15px Archivo,sans-serif;padding:10px 16px;border-radius:8px;border:1.5px solid var(--blue);background:none;color:var(--blue);cursor:pointer;min-height:44px}
+.btn.fill{background:var(--blue);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.list{list-style:none;padding:0;margin:0}
+.item{position:relative;padding:14px 8px 14px 64px;border-bottom:1px solid var(--rule)}
+.item::before{content:"";position:absolute;left:50px;top:0;bottom:0;width:2px;background:var(--red);opacity:.55}
+.num{position:absolute;left:8px;top:15px;width:34px;text-align:right;color:var(--soft);font-weight:600}
+.w{font-weight:800;font-size:19px}
+.tag{color:var(--soft);font-size:13px;margin-left:6px;white-space:nowrap}
+.def{margin-top:2px}
+.hideW .w{background:var(--rule);color:transparent;border-radius:4px;cursor:pointer;user-select:none}
+.hideW .w.show{background:none;color:var(--ink)}
+.quiz{background:var(--card);border:1.5px solid var(--rule);border-radius:14px;padding:22px clamp(16px,4vw,30px)}
+.prog{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-bottom:8px}
+.track{height:6px;background:var(--rule);border-radius:3px;margin-bottom:20px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.qdef{font-size:clamp(19px,3.4vw,24px);line-height:1.35;margin:0 0 6px;font-weight:600}
+.qhint{color:var(--soft);font-size:14px;margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 220px;font:16px Archivo,sans-serif;padding:12px 14px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:48px}
+.fb{min-height:28px;margin-top:14px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.fb b{color:var(--ink)}
+.done{text-align:center}
+.big{font-size:clamp(44px,10vw,72px);font-weight:800;line-height:1;color:var(--blue);margin:8px 0}
+.wrong{text-align:left;margin:18px 0;padding:0;list-style:none}
+.wrong li{padding:8px 0;border-bottom:1px solid var(--rule)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Vocabulary Review · 20 words</h1>
+<p class="sub">英文解释照抄工作纸 · 左边「温习」看字，右边「考试」看解释打字</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-study" aria-selected="true">温习 Study</button>
+  <button role="tab" id="t-quiz" aria-selected="false">考试 Quiz</button>
+</div>
+
+<section id="p-study">
+  <div class="bar">
+    <button class="btn" id="hideBtn">遮住英文字（点一下看答案）</button>
+  </div>
+  <ol class="list" id="list"></ol>
+</section>
+
+<section id="p-quiz" hidden>
+  <div class="bar">
+    <button class="btn" id="newAll">重新开始（全部20题，随机）</button>
+    <button class="btn" id="newWrong" disabled>只考错的</button>
+  </div>
+  <div class="quiz" id="quiz"></div>
+</section>
+</div>
+
+<script>
+{
+// 英文解释：逐字照抄两张工作纸（包括原本的拼法）
+const W=[
+["conventional","adj","line 2","traditional and ordinary"],
+["entice","v","line 6","to persuade someone to do sth by offering them sth pleasant"],
+["cosmopolitan","adj","line 9","Containing experience of people and things from many different parts of the world"],
+["ventured","v","line 9","a new activity, usually in business that involves risk or uncertainty"],
+["wrapping up","phrasal verb, informal","line 12","Finish / conclude / sumarize"],
+["conjured up","phrasal verb","line 19","To bring an idea to mind or create sth unexpected (magic)"],
+["glaciers","n","line 20","A large mass of ice that moves slowly"],
+["awe-inspiring","adj","line 22","Causing you to feel great respect or admiration"],
+["phenomenon","n","line 26","sth that exists and can be seen, felt, tasted especially sth unusual or interesting"],
+["solar","adj","line 28","of or from the sun or using the energy from the sun"],
+["proximity","n","line 36","The state of being near in space or time"],
+["monarchy","n","line 46","A country has a king / queen"],
+["cuisine","n","line 48","A style of cooking"],
+["cured","v","line 50","To make someone with an illness healthy again"],
+["delicacy","n","line 51","sth especially rare or expensive that is good to eat"],
+["Stay tuned","phrase","line 55","To keep watching or listening for upcoming information news or updates"],
+["get itchy feet","idiom","p. 21","A strong urge to travel somewhere new"],
+["live out of a suitcase","idiom","p. 21","Travel frequenty or staying temporaily in places without permanent home"],
+["miss the boat","idiom","p. 21","To lose or fail to take advantage of an opportunity bc you acted too late or delayed"],
+["travel light","idiom","p. 21","Take very little luggage on a trip"]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ").replace(/[‐-―]/g,"-");
+
+// ---- tabs
+function show(q){
+  $("t-study").setAttribute("aria-selected",!q);$("t-quiz").setAttribute("aria-selected",q);
+  $("p-study").hidden=q;$("p-quiz").hidden=!q;
+  if(q){const i=$("ans");if(i)i.focus();}
+  try{localStorage.setItem("vr-tab",q?"q":"s")}catch(e){}
+}
+$("t-study").onclick=()=>show(false);$("t-quiz").onclick=()=>show(true);
+
+// ---- study
+$("list").innerHTML=W.map((w,i)=>`<li class="item"><span class="num">${i+1}.</span><span class="w">${esc(w[0])}</span><span class="tag">(${esc(w[1])}) (${esc(w[2])})</span><div class="def">${esc(w[3])}</div></li>`).join("");
+$("hideBtn").onclick=()=>{
+  const on=$("list").classList.toggle("hideW");
+  $("hideBtn").textContent=on?"显示全部英文字":"遮住英文字（点一下看答案）";
+  document.querySelectorAll(".w").forEach(e=>e.classList.remove("show"));
+};
+$("list").onclick=e=>{if(e.target.classList.contains("w"))e.target.classList.toggle("show")};
+
+// ---- quiz
+let order=[],pos=0,score=0,wrong=[],answered=false;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(idx){order=shuffle(idx.slice());pos=0;score=0;wrong=[];render();}
+function render(){
+  const q=$("quiz");
+  if(pos>=order.length){
+    q.innerHTML=`<div class="done"><div>完成！</div><div class="big">${score} / ${order.length}</div>
+    ${wrong.length?`<div>错了 ${wrong.length} 题：</div><ul class="wrong">${wrong.map(i=>`<li><b>${esc(W[i][0])}</b> — ${esc(W[i][3])}</li>`).join("")}</ul>`:`<div>全对，好劲！</div>`}</div>`;
+    $("newWrong").disabled=!wrong.length;return;
+  }
+  const w=W[order[pos]];answered=false;
+  q.innerHTML=`<div class="prog"><span>第 ${pos+1} / ${order.length} 题</span><span>答对 ${score}</span></div>
+  <div class="track"><i style="width:${pos/order.length*100}%"></i></div>
+  <p class="qdef">${esc(w[3])}</p>
+  <div class="qhint">(${esc(w[1])}) (${esc(w[2])}) · ${w[0].split(" ").length>1?w[0].split(" ").length+" 个字":w[0].length+" 个字母"}</div>
+  <form class="row" id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文字，按 Enter"><button class="btn fill" id="go">检查</button></form>
+  <div class="fb" id="fb"></div>`;
+  $("f").onsubmit=e=>{e.preventDefault();check()};
+  $("ans").focus();
+}
+function check(){
+  const w=W[order[pos]],fb=$("fb");
+  if(answered){pos++;render();return}
+  const v=$("ans").value;if(!v.trim())return;
+  answered=true;$("ans").readOnly=true;$("go").textContent="下一题 →";
+  if(norm(v)===norm(w[0])){score++;fb.className="fb ok";fb.textContent="✓ 正确！";}
+  else{wrong.push(order[pos]);fb.className="fb no";fb.innerHTML=`✗ 正确答案是：<b>${esc(w[0])}</b>`;}
+  $("go").focus();
+}
+$("newAll").onclick=()=>start(W.map((_,i)=>i));
+$("newWrong").onclick=()=>start(wrong.slice());
+start(W.map((_,i)=>i));
+let t="s";try{t=localStorage.getItem("vr-tab")||"s"}catch(e){}
+show(t==="q");
+}
+</script>
+</body>
+</html>
