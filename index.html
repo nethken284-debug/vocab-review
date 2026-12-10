@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -84,28 +84,29 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 
 <script>
 {
-// 英文解释：逐字照抄两张工作纸（包括原本的拼法）
+// 英文解释：照抄工作纸上的完整手写解释（不是简化版）
+// [字, 词性, 出处, 解释, 也算对的写法]
 const W=[
-["conventional","adj","line 2","traditional and ordinary"],
-["entice","v","line 6","to persuade someone to do sth by offering them sth pleasant"],
-["cosmopolitan","adj","line 9","Containing experience of people and things from many different parts of the world"],
-["ventured","v","line 9","a new activity, usually in business that involves risk or uncertainty"],
-["wrapping up","phrasal verb, informal","line 12","Finish / conclude / sumarize"],
-["conjured up","phrasal verb","line 19","To bring an idea to mind or create sth unexpected (magic)"],
-["glaciers","n","line 20","A large mass of ice that moves slowly"],
-["awe-inspiring","adj","line 22","Causing you to feel great respect or admiration"],
-["phenomenon","n","line 26","sth that exists and can be seen, felt, tasted especially sth unusual or interesting"],
-["solar","adj","line 28","of or from the sun or using the energy from the sun"],
-["proximity","n","line 36","The state of being near in space or time"],
-["monarchy","n","line 46","A country has a king / queen"],
-["cuisine","n","line 48","A style of cooking"],
-["cured","v","line 50","To make someone with an illness healthy again"],
-["delicacy","n","line 51","sth especially rare or expensive that is good to eat"],
-["Stay tuned","phrase","line 55","To keep watching or listening for upcoming information news or updates"],
-["get itchy feet","idiom","p. 21","A strong urge to travel somewhere new"],
-["live out of a suitcase","idiom","p. 21","Travel frequenty or staying temporaily in places without permanent home"],
-["miss the boat","idiom","p. 21","To lose or fail to take advantage of an opportunity bc you acted too late or delayed"],
-["travel light","idiom","p. 21","Take very little luggage on a trip"]
+["conventional","adj","line 2","traditional; following the way something has been done for a long time"],
+["entice","v","line 6","to persuade somebody / something to go somewhere or to do something, usually by offering them something"],
+["cosmopolitan","adj","line 9","containing or having experience of people and things from many different parts of the world"],
+["venture","v","line 9","to risk going somewhere or doing something that might be dangerous or unpleasant",["ventured"]],
+["wrap up","phrasal verb, informal","line 12","to finish a job or meeting / to finish a discussion",["wrapping up","wrapped up"]],
+["conjure up","phrasal verb","line 19","to make something appear as a picture in your mind",["conjured up","conjures up"]],
+["glaciers","n","line 20","a large mass of ice, formed by snow on mountains, that moves very slowly down a valley",["glacier"]],
+["awe-inspiring","adj","line 22","impressive; making you feel respect and admiration",["awe inspiring"]],
+["phenomenon","n","line 26","something that exists and can be seen, felt, tasted, etc., especially something unusual or interesting"],
+["solar","adj","line 28","of or connected with the sun"],
+["proximity","n","line 36","the state of being near somebody / something in distance"],
+["monarchy","n","line 46","a country that is ruled by a king or queen"],
+["cuisine","n","line 48","a style of cooking"],
+["cure","v","line 50","to treat food, tobacco, etc. with smoke, salt, etc. in order to preserve it",["cured"]],
+["delicacy","n","line 51","a type of rare and expensive food that is good to eat"],
+["stay tuned","phrase","line 55","to continue watching or listening to the same television channel or radio station"],
+["get itchy feet","idiom","p. 21","to want to travel or do something different"],
+["live out of a suitcase","idiom","p. 21","to stay briefly in several places"],
+["miss the boat","idiom","p. 21","to lose an opportunity to take advantage of something"],
+["travel light","idiom","p. 21","to take only a few things with you when you go on a trip"]
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -130,37 +131,45 @@ $("hideBtn").onclick=()=>{
 $("list").onclick=e=>{if(e.target.classList.contains("w"))e.target.classList.toggle("show")};
 
 // ---- quiz
-let order=[],pos=0,score=0,wrong=[],answered=false;
+let order=[],pos=0,score=0,wrong=[],lastWrong=[],answered=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function start(idx){order=shuffle(idx.slice());pos=0;score=0;wrong=[];render();}
+function start(idx){order=shuffle(idx.slice());pos=0;score=0;wrong=[];$("newWrong").disabled=true;render();}
+function hint(s){
+  const words=s.split(" ");
+  if(words.length>1)return words.length+" 个字";
+  return s.replace(/[^a-z]/gi,"").length+" 个字母"+(s.includes("-")?"，中间有连字号 -":"");
+}
 function render(){
   const q=$("quiz");
   if(pos>=order.length){
+    lastWrong=wrong.slice();
     q.innerHTML=`<div class="done"><div>完成！</div><div class="big">${score} / ${order.length}</div>
-    ${wrong.length?`<div>错了 ${wrong.length} 题：</div><ul class="wrong">${wrong.map(i=>`<li><b>${esc(W[i][0])}</b> — ${esc(W[i][3])}</li>`).join("")}</ul>`:`<div>全对，好劲！</div>`}</div>`;
-    $("newWrong").disabled=!wrong.length;return;
+    ${wrong.length?`<div>错了 ${wrong.length} 题：</div><ul class="wrong">${wrong.map(i=>`<li><b>${esc(W[i][0])}</b> — ${esc(W[i][3])}</li>`).join("")}</ul>`:`<div>全部答对！</div>`}</div>`;
+    $("newWrong").disabled=!lastWrong.length;return;
   }
   const w=W[order[pos]];answered=false;
   q.innerHTML=`<div class="prog"><span>第 ${pos+1} / ${order.length} 题</span><span>答对 ${score}</span></div>
   <div class="track"><i style="width:${pos/order.length*100}%"></i></div>
   <p class="qdef">${esc(w[3])}</p>
-  <div class="qhint">(${esc(w[1])}) (${esc(w[2])}) · ${w[0].split(" ").length>1?w[0].split(" ").length+" 个字":w[0].length+" 个字母"}</div>
-  <form class="row" id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文字，按 Enter"><button class="btn fill" id="go">检查</button></form>
+  <div class="qhint">(${esc(w[1])}) (${esc(w[2])}) · ${hint(w[0])}</div>
+  <form class="row" id="f"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文字，按 Enter"><button class="btn fill" id="go">检查</button><button type="button" class="btn" id="idk">不知道</button></form>
   <div class="fb" id="fb"></div>`;
   $("f").onsubmit=e=>{e.preventDefault();check()};
+  $("idk").onclick=()=>{if(!answered)check(true)};
   $("ans").focus();
 }
-function check(){
+function check(giveUp){
   const w=W[order[pos]],fb=$("fb");
   if(answered){pos++;render();return}
-  const v=$("ans").value;if(!v.trim())return;
-  answered=true;$("ans").readOnly=true;$("go").textContent="下一题 →";
-  if(norm(v)===norm(w[0])){score++;fb.className="fb ok";fb.textContent="✓ 正确！";}
+  const v=$("ans").value;if(!giveUp&&!v.trim())return;
+  answered=true;$("ans").readOnly=true;$("go").textContent="下一题 →";$("idk").hidden=true;
+  const ok=!giveUp&&[w[0],...(w[4]||[])].some(a=>norm(a)===norm(v));
+  if(ok){score++;fb.className="fb ok";fb.innerHTML=norm(v)===norm(w[0])?"✓ 正确！":`✓ 算对！工作纸上的写法是：<b>${esc(w[0])}</b>`;}
   else{wrong.push(order[pos]);fb.className="fb no";fb.innerHTML=`✗ 正确答案是：<b>${esc(w[0])}</b>`;}
   $("go").focus();
 }
 $("newAll").onclick=()=>start(W.map((_,i)=>i));
-$("newWrong").onclick=()=>start(wrong.slice());
+$("newWrong").onclick=()=>start(lastWrong);
 start(W.map((_,i)=>i));
 let t="s";try{t=localStorage.getItem("vr-tab")||"s"}catch(e){}
 show(t==="q");
